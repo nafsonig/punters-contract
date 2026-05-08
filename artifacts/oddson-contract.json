@@ -1,0 +1,308 @@
+{
+  "name": "oddson-contract",
+  "version": "0.1.0",
+  "description": "Soroban smart contract for sports betting operations",
+  "specification": "https://docs.stellar.org/learn/smart-contracts",
+  "metadata": {
+    "author": "RaceVault",
+    "license": "MIT",
+    "language": "Rust",
+    "sdk_version": "21.0.0",
+    "generated_at": "2026-05-08T00:00:00Z"
+  },
+  "contractTypes": [
+    {
+      "name": "BetState",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "bettor",
+          "type": "Address",
+          "description": "Address of the user who placed the bet"
+        },
+        {
+          "name": "market_id",
+          "type": "Symbol",
+          "description": "Identifier of the market for this bet (max 32 chars)"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "description": "Bet amount in USDC stroops (1 stroops = 0.0000001 USDC)"
+        },
+        {
+          "name": "odds",
+          "type": "i128",
+          "description": "Odds for this bet (e.g., 120 = 1.20x multiplier)"
+        },
+        {
+          "name": "settled",
+          "type": "bool",
+          "description": "Whether the bet has been settled/resolved"
+        }
+      ]
+    },
+    {
+      "name": "MarketState",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "description",
+          "type": "Symbol",
+          "description": "Human-readable market description (max 32 chars)"
+        },
+        {
+          "name": "resolved",
+          "type": "bool",
+          "description": "Whether the market has a final result"
+        },
+        {
+          "name": "result",
+          "type": "Symbol",
+          "description": "The outcome/result of the market (e.g., 'team_a_wins')"
+        }
+      ]
+    },
+    {
+      "name": "PayoutRecord",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "bet_id",
+          "type": "Symbol",
+          "description": "Reference to the original bet (max 32 chars)"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "description": "Payout amount in USDC stroops"
+        },
+        {
+          "name": "claimed",
+          "type": "bool",
+          "description": "Whether the user has claimed the payout"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "initialize",
+      "type": "transaction",
+      "description": "Initialize the contract with required global state. Must be called exactly once.",
+      "parameters": [
+        {
+          "name": "admin",
+          "type": "Address",
+          "description": "Address of the contract administrator (20 bytes)"
+        },
+        {
+          "name": "platform",
+          "type": "Address",
+          "description": "Address of the platform operator who handles bet settlement"
+        },
+        {
+          "name": "usdc_token",
+          "type": "Address",
+          "description": "Address of the USDC token contract on Stellar"
+        }
+      ],
+      "returns": {
+        "type": "void",
+        "description": "No return value"
+      },
+      "errors": [
+        {
+          "code": "panic",
+          "message": "already initialized",
+          "description": "Panics if initialize has already been called once"
+        }
+      ],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Any address may call; first initialization succeeds, subsequent calls fail"
+      },
+      "state_changes": [
+        "Sets ADMIN address in contract storage",
+        "Sets PLATFORM address in contract storage",
+        "Sets USDC_TOKEN address in contract storage",
+        "Sets PAUSED flag to false"
+      ]
+    },
+    {
+      "name": "get_admin",
+      "type": "query",
+      "description": "Retrieve the address of the contract administrator.",
+      "parameters": [],
+      "returns": {
+        "type": "Address",
+        "description": "The admin address set during initialization"
+      },
+      "errors": [
+        {
+          "code": "panic",
+          "message": null,
+          "description": "Panics if contract not initialized (admin not found in storage)"
+        }
+      ],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Read-only, public function with no authentication required"
+      },
+      "state_changes": []
+    },
+    {
+      "name": "get_platform",
+      "type": "query",
+      "description": "Retrieve the address of the platform operator.",
+      "parameters": [],
+      "returns": {
+        "type": "Address",
+        "description": "The platform address set during initialization"
+      },
+      "errors": [
+        {
+          "code": "panic",
+          "message": null,
+          "description": "Panics if contract not initialized"
+        }
+      ],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Read-only, public function"
+      },
+      "state_changes": []
+    },
+    {
+      "name": "get_usdc_token",
+      "type": "query",
+      "description": "Retrieve the address of the USDC token contract.",
+      "parameters": [],
+      "returns": {
+        "type": "Address",
+        "description": "The USDC token contract address"
+      },
+      "errors": [
+        {
+          "code": "panic",
+          "message": null,
+          "description": "Panics if contract not initialized"
+        }
+      ],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Read-only, public function"
+      },
+      "state_changes": []
+    },
+    {
+      "name": "is_paused",
+      "type": "query",
+      "description": "Check whether the contract is currently paused (no betting operations allowed).",
+      "parameters": [],
+      "returns": {
+        "type": "bool",
+        "description": "true if paused, false if active"
+      },
+      "errors": [],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Read-only, public function"
+      },
+      "state_changes": []
+    },
+    {
+      "name": "hello",
+      "type": "transaction",
+      "description": "Simple test/utility function that returns a greeting message.",
+      "parameters": [
+        {
+          "name": "to",
+          "type": "Symbol",
+          "description": "Name or identifier to greet (max 32 characters)"
+        }
+      ],
+      "returns": {
+        "type": "Symbol",
+        "description": "Greeting message in format 'Hello, {to}!'"
+      },
+      "errors": [],
+      "events": [],
+      "authentication": {
+        "required": false,
+        "description": "Public function"
+      },
+      "state_changes": []
+    }
+  ],
+  "events": [],
+  "storage": {
+    "instance": [
+      {
+        "key": "ADMIN",
+        "type": "Address",
+        "description": "Contract administrator address"
+      },
+      {
+        "key": "PLATFORM",
+        "type": "Address",
+        "description": "Platform operator address"
+      },
+      {
+        "key": "USDC_TOKEN",
+        "type": "Address",
+        "description": "USDC token contract address"
+      },
+      {
+        "key": "PAUSED",
+        "type": "bool",
+        "description": "Contract pause state"
+      }
+    ],
+    "records": [
+      {
+        "key": "(\"bet\", Symbol)",
+        "value_type": "BetState",
+        "description": "Storage for individual bets by bet_id"
+      },
+      {
+        "key": "(\"user_balance\", Address)",
+        "value_type": "i128",
+        "description": "User account balance in USDC stroops"
+      },
+      {
+        "key": "(\"user_locked\", Address)",
+        "value_type": "i128",
+        "description": "User balance locked in active bets"
+      },
+      {
+        "key": "(\"market\", Symbol)",
+        "value_type": "MarketState",
+        "description": "Market state and resolution data"
+      },
+      {
+        "key": "(\"payout\", Symbol)",
+        "value_type": "PayoutRecord",
+        "description": "Payout records for winning bets"
+      }
+    ]
+  },
+  "notes": {
+    "precision": "Amounts are stored as i128 in stroops (1 stroops = 0.0000001 token units)",
+    "symbols": "Symbol type fields are limited to 32 characters maximum",
+    "future_features": [
+      "Admin control functions (pause, resume, set_platform)",
+      "Bet placement and settlement",
+      "Market resolution",
+      "Payout claiming with proof",
+      "Custom error enums instead of panic strings",
+      "Event system for off-chain indexing",
+      "Access control patterns (requires auth)"
+    ]
+  }
+}
