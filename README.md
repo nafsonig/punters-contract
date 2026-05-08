@@ -10,6 +10,9 @@ punters-contract/
 │   ├── src/lib.rs            # Contract implementation
 │   └── Cargo.toml
 ├── .cargo/config.toml        # Wasm build configuration
+├── docs/                     # Architecture and storage documentation
+│   ├── architecture.md
+│   └── storage-schema.md
 ├── Makefile                  # Build, test, and deploy targets
 └── README.md
 ```
