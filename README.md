@@ -10,6 +10,9 @@ punters-contract/
 │   ├── src/lib.rs            # Contract implementation
 │   └── Cargo.toml
 ├── .cargo/config.toml        # Wasm build configuration
+├── docs/                     # Architecture and storage documentation
+│   ├── architecture.md
+│   └── storage-schema.md
 ├── Makefile                  # Build, test, and deploy targets
 └── README.md
 ```
@@ -146,16 +149,16 @@ make invoke CONTRACT_ID=<id> NETWORK=mainnet SOURCE=my-account ARGS="get_admin"
 
 ## Makefile Targets
 
-| Target | Description |
-|---|---|
-| `build` | Compile contract to WASM |
-| `optimize` | Compile + optimize WASM |
-| `test` | Run unit tests |
-| `setup-testnet` | Add testnet config, create & fund `default` identity |
-| `fund-account` | Fund an address via Friendbot (`ADDRESS=` required) |
-| `deploy-testnet` | Deploy optimized WASM to testnet |
-| `deploy-mainnet` | Deploy optimized WASM to mainnet |
-| `invoke` | Invoke a contract function (`CONTRACT_ID=`, `ARGS=` required) |
+| Target           | Description                                                   |
+| ---------------- | ------------------------------------------------------------- |
+| `build`          | Compile contract to WASM                                      |
+| `optimize`       | Compile + optimize WASM                                       |
+| `test`           | Run unit tests                                                |
+| `setup-testnet`  | Add testnet config, create & fund `default` identity          |
+| `fund-account`   | Fund an address via Friendbot (`ADDRESS=` required)           |
+| `deploy-testnet` | Deploy optimized WASM to testnet                              |
+| `deploy-mainnet` | Deploy optimized WASM to mainnet                              |
+| `invoke`         | Invoke a contract function (`CONTRACT_ID=`, `ARGS=` required) |
 
 ## Using the Contract Client in Rust Tests
 
