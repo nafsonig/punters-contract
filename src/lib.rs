@@ -246,7 +246,7 @@ mod test {
 
         let admin = Address::generate(&env);
         let platform = Address::generate(&env);
-        let usdc = Address::random(&env);
+        let usdc = Address::generate(&env);
 
         client.initialize(&admin, &platform, &usdc);
 
@@ -304,7 +304,7 @@ mod test {
 
         let admin = Address::generate(&env);
         let platform = Address::generate(&env);
-        let usdc = Address::random(&env);
+        let usdc = Address::generate(&env);
         client.initialize(&admin, &platform, &usdc);
 
         let result = client.hello(&symbol!("World"));

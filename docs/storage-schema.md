@@ -5,16 +5,19 @@ This document defines the contract storage schema for the punters contract and c
 ## Key schema
 
 Storage keys are grouped into:
+
 - global singleton keys stored as `Symbol`
 - indexed records stored as tuple keys `(Symbol, Address)` or `(Symbol, Symbol)`
 
 ### Global singleton keys
+
 - `ADMIN` — admin address
 - `PLATFORM` — platform operator address
 - `USDC_TOKEN` — USDC contract address
 - `PAUSED` — circuit breaker flag
 
 ### Indexed record keys
+
 - `bet:{bet_id}` — bet state per bet ID
 - `user_balance:{address}` — user's available balance
 - `user_locked:{address}` — user's locked (in-bet) balance
@@ -22,6 +25,7 @@ Storage keys are grouped into:
 - `payout:{bet_id}` — payout record
 
 In the Rust contract implementation, the keys are exposed through helper functions in `StorageSchema`:
+
 - `StorageSchema::admin_key(env)`
 - `StorageSchema::platform_key(env)`
 - `StorageSchema::usdc_token_key(env)`
@@ -35,6 +39,7 @@ In the Rust contract implementation, the keys are exposed through helper functio
 ## Record types
 
 The following contract types model stored records:
+
 - `BetState` — stores bettor, market, amount, odds, settled flag
 - `MarketState` — stores description, resolved flag, result
 - `PayoutRecord` — stores bet ID, payout amount, claimed flag
@@ -44,12 +49,14 @@ The following contract types model stored records:
 The following TTL strategy is recommended for each key type. Actual ledger TTL values depend on Soroban host configuration and economic policy.
 
 ### Permanent / long-lived keys
+
 - `ADMIN`, `PLATFORM`, `USDC_TOKEN`, `PAUSED`
   - TTL: no automatic expiration expected
   - Strategy: keep as singleton configuration state; do not expire under normal operation
   - Bump on every write to keep the value fresh if persistent storage is used
 
 ### Active user and event state
+
 - `bet:{bet_id}`
   - TTL: moderate expiration after event resolution (e.g. 90 days)
   - Strategy: bump expiration on bet placement, settlement, payout, or cancellation
@@ -61,6 +68,7 @@ The following TTL strategy is recommended for each key type. Actual ledger TTL v
   - Strategy: bump expiration when the payout record is created or claimed
 
 ### Per-user balances
+
 - `user_balance:{address}`
   - TTL: long expiration after last balance activity (e.g. 365 days)
   - Strategy: bump expiration on deposit, withdrawal, or settlement activity
@@ -72,13 +80,13 @@ The following TTL strategy is recommended for each key type. Actual ledger TTL v
 
 The contract is designed so each logical record maps to a single storage entry with a compact key.
 
-| Key type | Approximate storage footprint | Notes |
-|---|---|---|
-| `ADMIN`, `PLATFORM`, `USDC_TOKEN`, `PAUSED` | 1 small entry each | Minimal cost; read-heavy singleton values |
-| `bet:{bet_id}` | 1 record entry | Each bet record contains addresses, amounts, and flags; tuple key adds modest overhead |
-| `user_balance:{address}` | 1 entry per user | Simple integer balance; efficient and cheap |
-| `user_locked:{address}` | 1 entry per user | Simple integer locked amount; efficient and cheap |
-| `market:{market_id}` | 1 record entry | Contains event metadata and result state |
-| `payout:{bet_id}` | 1 record entry | Stores payout amount and claim status |
+| Key type                                    | Approximate storage footprint | Notes                                                                                  |
+| ------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| `ADMIN`, `PLATFORM`, `USDC_TOKEN`, `PAUSED` | 1 small entry each            | Minimal cost; read-heavy singleton values                                              |
+| `bet:{bet_id}`                              | 1 record entry                | Each bet record contains addresses, amounts, and flags; tuple key adds modest overhead |
+| `user_balance:{address}`                    | 1 entry per user              | Simple integer balance; efficient and cheap                                            |
+| `user_locked:{address}`                     | 1 entry per user              | Simple integer locked amount; efficient and cheap                                      |
+| `market:{market_id}`                        | 1 record entry                | Contains event metadata and result state                                               |
+| `payout:{bet_id}`                           | 1 record entry                | Stores payout amount and claim status                                                  |
 
 > Note: Storage cost is influenced by Soroban ledger pricing, key length, value size, and the host environment. The design keeps keys compact and minimizes duplicate state.
